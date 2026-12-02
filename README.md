@@ -98,7 +98,7 @@ jobs:
           node-version: "20"
 
       - name: Audit PDFs with veraPDF 1.30.4
-        uses: ZF032726/verapdf-ada-ci@v1
+        uses: validpdfua/verapdf-ada-ci@v1
         with:
           path: "./docs"
           flavour: "ua1"

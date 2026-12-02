@@ -33,10 +33,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ZF032726/verapdf-ada-ci.git"
+    "url": "https://github.com/validpdfua/verapdf-ada-ci.git"
   },
   "bugs": {
-    "url": "https://github.com/ZF032726/verapdf-ada-ci/issues"
+    "url": "https://github.com/validpdfua/verapdf-ada-ci/issues"
   },
-  "homepage": "https://github.com/ZF032726/verapdf-ada-ci#readme"
+  "homepage": "https://github.com/validpdfua/verapdf-ada-ci#readme"
 }

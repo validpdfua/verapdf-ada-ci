@@ -9,8 +9,8 @@
  * Usage:
  *   node scripts/set-repo-owner.mjs <owner>
  * Example:
- *   node scripts/set-repo-owner.mjs ZF032726
  *   node scripts/set-repo-owner.mjs validpdfua
+ *   node scripts/set-repo-owner.mjs example-org
  */
 
 import fs from "node:fs";
@@ -21,7 +21,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const pkgRoot = path.resolve(__dirname, "..");
 
-const newOwner = (process.argv[2] || "ZF032726").trim();
+const newOwner = (process.argv[2] || "validpdfua").trim();
 if (!newOwner || !/^[a-zA-Z0-9_-]+$/.test(newOwner)) {
   console.error("[set-repo-owner] Error: invalid owner name:", newOwner);
   process.exit(1);
