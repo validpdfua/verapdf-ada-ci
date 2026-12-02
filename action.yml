@@ -1,0 +1,93 @@
+name: "veraPDF ADA Title II & Section 508 PDF/UA-1 Audit"
+description: "Automated zero-dependency PDF accessibility auditor for ADA Title II compliance using official veraPDF 1.30.4 (MPL-2.0)."
+author: "validpdfua.com"
+branding:
+  icon: "check-circle"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Directory or PDF file path to scan"
+    required: false
+    default: "."
+  flavour:
+    description: "veraPDF validation profile flavour (default: ua1 for PDF/UA-1)"
+    required: false
+    default: "ua1"
+  max-fail:
+    description: "Maximum allowed failing files before failing step (default: 0)"
+    required: false
+    default: "0"
+  verapdf-version:
+    description: "veraPDF release version to install if not present in runner environment"
+    required: false
+    default: "1.30.4"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Java Runtime
+      uses: actions/setup-java@v4
+      with:
+        distribution: "temurin"
+        java-version: "17"
+
+    - name: Install veraPDF CLI
+      shell: bash
+      env:
+        VERAPDF_VERSION: ${{ inputs.verapdf-version }}
+      run: |
+        if command -v verapdf >/dev/null 2>&1; then
+          echo "veraPDF is already installed in runner environment."
+          verapdf --version
+          exit 0
+        fi
+
+        echo "Installing official veraPDF ${VERAPDF_VERSION} under MPL-2.0..."
+        INSTALL_DIR="${RUNNER_TEMP:-/tmp}/verapdf-install"
+        TARGET_DIR="${RUNNER_TEMP:-/tmp}/verapdf"
+        mkdir -p "$INSTALL_DIR" "$TARGET_DIR"
+
+        ZIP_URL="https://software.verapdf.org/releases/1.30/verapdf-greenfield-${VERAPDF_VERSION}-installer.zip"
+        curl -fsSL "$ZIP_URL" -o "$INSTALL_DIR/installer.zip"
+        unzip -q "$INSTALL_DIR/installer.zip" -d "$INSTALL_DIR"
+
+        cat <<EOF_AUTO > "$INSTALL_DIR/auto-install.xml"
+        <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+        <AutomatedInstallation langpack="eng">
+          <com.izforge.izpack.panels.htmlhello.HTMLHelloPanel id="welcome"/>
+          <com.izforge.izpack.panels.target.TargetPanel id="install_dir">
+            <installpath>PLACEHOLDER_TARGET_DIR</installpath>
+          </com.izforge.izpack.panels.target.TargetPanel>
+          <com.izforge.izpack.panels.packs.PacksPanel id="sdk_pack_select">
+            <pack index="0" name="veraPDF GUI" selected="false"/>
+            <pack index="1" name="veraPDF Batch files" selected="true"/>
+            <pack index="2" name="veraPDF Validation model" selected="true"/>
+            <pack index="3" name="veraPDF Documentation" selected="false"/>
+            <pack index="4" name="veraPDF Sample Plugins" selected="false"/>
+          </com.izforge.izpack.panels.packs.PacksPanel>
+          <com.izforge.izpack.panels.install.InstallPanel id="install"/>
+          <com.izforge.izpack.panels.finish.FinishPanel id="finish"/>
+        </AutomatedInstallation>
+        EOF_AUTO
+
+        sed -i.bak "s|PLACEHOLDER_TARGET_DIR|$TARGET_DIR|g" "$INSTALL_DIR/auto-install.xml"
+        INSTALLER_JAR=$(find "$INSTALL_DIR" -name "verapdf-izpack-installer-*.jar" | head -n 1)
+        java -jar "$INSTALLER_JAR" "$INSTALL_DIR/auto-install.xml"
+
+        rm -rf "$INSTALL_DIR"
+        echo "$TARGET_DIR" >> "$GITHUB_PATH"
+        "$TARGET_DIR/verapdf" --version
+
+    - name: Run verapdf-ada-ci Audit
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FLAVOUR: ${{ inputs.flavour }}
+        INPUT_MAX_FAIL: ${{ inputs.max-fail }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        node "$ACTION_PATH/bin/verapdf-ada-ci.mjs" \
+          --dir "$INPUT_PATH" \
+          --flavour "$INPUT_FLAVOUR" \
+          --max-fail "$INPUT_MAX_FAIL"

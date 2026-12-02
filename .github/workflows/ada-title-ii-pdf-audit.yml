@@ -1,0 +1,39 @@
+name: ADA Title II & PDF/UA-1 Accessibility Audit
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "**.pdf"
+      - "docs/**"
+      - "public/**"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "**.pdf"
+      - "docs/**"
+      - "public/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pdf-accessibility-audit:
+    name: Audit Public PDFs with veraPDF 1.30.4
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run veraPDF ADA Title II Audit
+        uses: ./
+        with:
+          path: "./docs"
+          flavour: "ua1"
+          max-fail: "0"

@@ -1,0 +1,42 @@
+{
+  "name": "verapdf-ada-ci",
+  "version": "1.0.0",
+  "description": "Zero-dependency CI/CLI tool to audit PDF accessibility (PDF/UA-1, ADA Title II) using veraPDF 1.30.4.",
+  "type": "module",
+  "main": "bin/verapdf-ada-ci.mjs",
+  "bin": {
+    "verapdf-ada-ci": "bin/verapdf-ada-ci.mjs"
+  },
+  "files": [
+    "bin",
+    "action.yml",
+    "LICENSE",
+    "LICENSE-THIRD-PARTY.md",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "keywords": [
+    "pdf",
+    "accessibility",
+    "pdf/ua",
+    "ada",
+    "section-508",
+    "title-ii",
+    "verapdf",
+    "iso-14289-1"
+  ],
+  "author": "validpdfua.com",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZF032726/verapdf-ada-ci.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ZF032726/verapdf-ada-ci/issues"
+  },
+  "homepage": "https://github.com/ZF032726/verapdf-ada-ci#readme"
+}
